@@ -105,3 +105,12 @@ actual suspend fun fetchLatestRelease(repo: String): PuiRelease? = withContext(D
         }
     }.getOrNull()
 }
+
+/** 桌面侧没有 RenderEffect 链，只能退化成普通模糊（形状不会真正粘连）。 */
+@Composable
+actual fun Modifier.puiMetaball(blur: Dp, alphaBoost: Float): Modifier =
+    this.blur(blur / 2)
+
+/** 桌面侧没有 AGSL，透镜折射原样跳过。 */
+@Composable
+actual fun Modifier.puiLensRefraction(spec: () -> LensSpec): Modifier = this

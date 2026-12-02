@@ -113,17 +113,19 @@ fun LanguageScreen(
                     alpha = f * f * (3f - 2f * f)
                 }
                 .background(scheme.background)
+                // 渐进模糊加在**页面容器**上：加在可滚动的 Column 上时，shader 的 c.y 是内容坐标，
+                // 模糊带会跟着内容滚出屏幕 —— 之前这一页就是这样，看着像没生效。
+                .then(
+                    if (topBlur) {
+                        Modifier.puiProgressiveTopBlur(height = blurH, maxRadius = topBlurRadius)
+                    } else {
+                        Modifier
+                    }
+                )
         ) {
             Column(
                 Modifier
                     .fillMaxSize()
-                    .then(
-                        if (topBlur) {
-                            Modifier.puiProgressiveTopBlur(height = blurH, maxRadius = topBlurRadius)
-                        } else {
-                            Modifier
-                        }
-                    )
                     .verticalScroll(rememberScrollState())
                     // 顶部内边距必须让开整条模糊带（statusH + 64dp），
                     // 否则大标题正好落在带子里，被自己这层 RenderEffect 糊掉。

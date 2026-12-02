@@ -60,6 +60,7 @@ import com.panl.pui.PuiSegmentedControl
 import com.panl.pui.PuiSliderRow
 import com.panl.pui.PuiSwitchRow
 import com.panl.pui.puiEdgeHaptic
+import com.panl.pui.puiProgressiveTopBlur
 import com.panl.puidemo.AppInfo
 import com.panl.puidemo.LocalStrings
 import com.panl.puidemo.PuiDemoState
@@ -75,12 +76,28 @@ import com.panl.puidemo.themeModeLabels
  * 品牌色和配色已经搬到独立的「颜色」页。
  */
 @Composable
-fun TokensScreen(topPad: Dp, state: PuiDemoState, onToast: (String) -> Unit) {
+fun TokensScreen(
+    topPad: Dp,
+    topBlur: Boolean = true,
+    topBlurRadius: Dp = 18.dp,
+    state: PuiDemoState,
+    onToast: (String) -> Unit
+) {
     val scroll = rememberScrollState()
     val scheme = MaterialTheme.colorScheme
     val s = LocalStrings.current
     val t = s.tokens
     val openUrl = rememberUrlOpener()
+    // 模糊必须加在**视口**上，不能加在可滚动内容上：
+    // shader 用的是图层坐标 c.y，加在内容上的话模糊带会跟着内容滚出屏幕。
+    Box(
+        Modifier
+            .fillMaxSize()
+            .then(
+                if (topBlur) Modifier.puiProgressiveTopBlur(height = topPad, maxRadius = topBlurRadius)
+                else Modifier
+            )
+    ) {
     Column(
         Modifier
             .fillMaxSize()
@@ -279,6 +296,7 @@ fun TokensScreen(topPad: Dp, state: PuiDemoState, onToast: (String) -> Unit) {
                 )
             }
         }
+    }
     }
 }
 

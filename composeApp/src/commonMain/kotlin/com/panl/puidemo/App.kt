@@ -336,7 +336,8 @@ private fun PuiDemoShell(state: PuiDemoState, initialPage: Int) {
                 // 先登记位置（供蒙版换算），再加模糊效果 —— 顺序不能反
                 .navBackdropSource(backdrop)
                 .then(
-                    if (state.blurEnabled) {
+                    // 纯色方案：不再做毛玻璃采样
+                    if (false) {
                         Modifier.puiProgressiveTopBlur(
                             height = blurH,
                             maxRadius = (state.topBlurPx / density).dp,
@@ -353,6 +354,8 @@ private fun PuiDemoShell(state: PuiDemoState, initialPage: Int) {
                 2 -> ColorScreen(topPad = blurH, state = state)
                 else -> TokensScreen(
                     topPad = blurH,
+                    topBlur = state.blurEnabled,
+                    topBlurRadius = (state.topBlurPx / density).dp,
                     state = state,
                     onToast = { toast = it }
                 )
@@ -371,10 +374,12 @@ private fun PuiDemoShell(state: PuiDemoState, initialPage: Int) {
                 }
             },
             icons = NAV_ICONS,
+            // 选中项要一块低调的高亮（FlClash 那种托盘感），不是只有变色
+            showLens = true,
             // 每个 Tab 的宽度按屏宽收：4 个 Tab 用满 88dp 时整条会顶到屏幕左右边缘，
             // 窄屏上甚至溢出。这里保证两侧至少留 [NAV_SIDE_MARGIN]。
             itemWidth = navItemWidth,
-            backdrop = if (state.blurEnabled) backdrop else null,
+            backdrop = null,
             glassAlpha = state.navGlassPercent / 100f,
             modifier = Modifier
                 .align(Alignment.BottomCenter)

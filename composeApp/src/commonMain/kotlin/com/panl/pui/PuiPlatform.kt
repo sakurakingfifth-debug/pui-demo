@@ -117,3 +117,40 @@ data class PuiRelease(val tag: String, val notes: String)
  * 序列化库。未认证的 GitHub API 每小时 60 次，单机自用完全够。
  */
 expect suspend fun fetchLatestRelease(repo: String): PuiRelease?
+
+/**
+ * 把这一层里的形状「融」成一团：先高斯模糊，再用 alpha 阈值把边缘收硬。
+ *
+ * 这是 metaball（果冻球）的经典做法 —— 两块形状靠近时，模糊后的边缘重叠处
+ * 会被阈值抬回不透明，于是自动长出一根「脖子」把它们连起来。FlClash 的选中块
+ * 在格子之间流动时就是这个观感。
+ *
+ * Android 侧走 RenderEffect（模糊 + ColorMatrix，API 31+）；桌面侧退化成普通模糊，
+ * 形状不会真正粘连，只作为预览。
+ */
+@Composable
+expect fun Modifier.puiMetaball(blur: Dp = 9.dp, alphaBoost: Float = 20f): Modifier
+
+/** 透镜几何：中心、半尺寸、圆角（都是 px，图层坐标系）。 */
+data class LensSpec(
+    val center: androidx.compose.ui.geometry.Offset,
+    val halfSize: androidx.compose.ui.geometry.Size,
+    val radiusPx: Float,
+    /** 0 = 不生效（切换过程中），1 = 完全生效。 */
+    val strength: Float
+)
+
+/**
+ * LiquidGlass 的核心光学：镜内轻微放大 + 边缘折射 + 上下缘高光 + 边线。
+ *
+ * 对标 FlClash / prism_ui 的 `liquid_glass.frag`（那边 591 行、40 多个 uniform，
+ * 含超椭圆、haze、goo 等一堆分支）；这里只取肉眼能辨认的四件事：
+ *  ① 镜内按 1.03 放大；
+ *  ② 靠近边沿时采样点沿法线外推，产生「边缘把背景吸进来」的折射感；
+ *  ③ 上缘提亮、下缘压暗的低对比高光；
+ *  ④ 边线一道极细的暗线，让透镜边界立住。
+ *
+ * Android 走 RuntimeShader（AGSL），桌面侧原样返回。
+ */
+@Composable
+expect fun Modifier.puiLensRefraction(spec: () -> LensSpec): Modifier

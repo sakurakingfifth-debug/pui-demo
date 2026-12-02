@@ -344,6 +344,15 @@ fun IconSetDetail(
                         alpha = f * f * (3f - 2f * f)
                     }
                     .background(scheme.background)
+                    // 渐进模糊加在页面容器上（不能加在 LazyVerticalGrid 上：那是内容坐标，
+                    // 滚动后模糊带会跑出屏幕）
+                    .then(
+                        if (topBlur) {
+                            Modifier.puiProgressiveTopBlur(height = blurH, maxRadius = topBlurRadius)
+                        } else {
+                            Modifier
+                        }
+                    )
             ) {
             Box(
                 Modifier
@@ -361,14 +370,7 @@ fun IconSetDetail(
                     state = gridState,
                     modifier = Modifier
                         .fillMaxSize()
-                        .puiEdgeHaptic()
-                        .then(
-                            if (topBlur) {
-                                Modifier.puiProgressiveTopBlur(height = blurH, maxRadius = topBlurRadius)
-                            } else {
-                                Modifier
-                            }
-                        ),
+                        .puiEdgeHaptic(),
                     contentPadding = PaddingValues(
                         start = 14.dp,
                         // 右边留出索引条 + 一条空隙。之前只留了 20dp，正好等于索引条占的宽度，
